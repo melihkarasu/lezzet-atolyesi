@@ -1,3 +1,13 @@
+/* Standalone Runtime Shim (lezzet-atolyesi) — zero-backend, zero-login, localStorage-only via VibeRuntime */
+window.__VIBE_STANDALONE__ = true;
+window.__VIBE_APP_ID__ = "lezzet-atolyesi";
+if (typeof window.isLoggedIn !== 'function') window.isLoggedIn = function () { return false; };
+if (typeof window.getCurrentUser !== 'function') window.getCurrentUser = function () { return null; };
+if (typeof window.syncAppUserData !== 'function') window.syncAppUserData = async function () { return null; };
+if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async function (aid, k, v) {
+  return window.VibeRuntime ? window.VibeRuntime.storage.set(aid, k, v) : false;
+};
+
 let currentMode = 'kitchen'; // 'kitchen' | 'bar'
         let currentKitchenSource = 'all'; // 'all' | 'forkify' | 'themealdb'
         let currentModalRecipe = null;
@@ -136,7 +146,6 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
           return { raw: rawInput.trim(), query: clean.replace(/\s+/g, '_') };
         }
 
-        // Aktif malzemelerin Türkçe etiketlerini birleştir (LA4 başlık)
         function labelNames() {
           return activeIngredients.map(i => i.raw.trim()).filter(Boolean).join(' + ');
         }
@@ -187,7 +196,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
           container.innerHTML = activeIngredients.map((item, idx) => `
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-medium">
               <span>${item.raw}</span>
-              <button onclick="removeActiveIngredient(${idx})" class="hover:text-mistral-ink text-rose-400 font-bold ml-0.5 text-xs" title="Kaldır">✕</button>
+              <button onclick="removeActiveIngredient(${idx})" class="hover:text-mistral-ink text-rose-400 font-bold ml-0.5 text-xs" title="Kaldır"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </span>
           `).join('');
         }
@@ -227,18 +236,18 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
             { label: '🇮🇹 İtalyan', type: 'area', val: 'Italian' },
             { label: '🇲🇽 Meksika', type: 'area', val: 'Mexican' },
             { label: '🇯🇵 Japon', type: 'area', val: 'Japanese' },
-            { label: '🍰 Tatlılar', type: 'category', val: 'Dessert' },
-            { label: '🐟 Deniz Ürünleri', type: 'category', val: 'Seafood' },
-            { label: '🥗 Vejetaryen', type: 'category', val: 'Vegetarian' },
-            { label: '🍝 Makarna', type: 'category', val: 'Pasta' }
+            { label: 'Tatlılar', type: 'category', val: 'Dessert' },
+            { label: 'Deniz Ürünleri', type: 'category', val: 'Seafood' },
+            { label: 'Vejetaryen', type: 'category', val: 'Vegetarian' },
+            { label: 'Makarna', type: 'category', val: 'Pasta' }
           ],
           bar: [
-            { label: '🍸 Popüler Kokteyller', type: 'search', val: 'margarita' },
-            { label: '🍹 Klasik Mojito', type: 'search', val: 'mojito' },
-            { label: '🥤 Alkolsüz (Mocktail)', type: 'alcoholic', val: 'Non_Alcoholic' },
-            { label: '🍾 Alkollü Karışımlar', type: 'alcoholic', val: 'Alcoholic' },
-            { label: '☕ Espresso & Kahveli', type: 'ingredient', val: 'coffee' },
-            { label: '🍊 Meyveli & Tropikal', type: 'ingredient', val: 'orange' }
+            { label: 'Popüler Kokteyller', type: 'search', val: 'margarita' },
+            { label: 'Klasik Mojito', type: 'search', val: 'mojito' },
+            { label: 'Alkolsüz (Mocktail)', type: 'alcoholic', val: 'Non_Alcoholic' },
+            { label: 'Alkollü Karışımlar', type: 'alcoholic', val: 'Alcoholic' },
+            { label: 'Espresso & Kahveli', type: 'ingredient', val: 'coffee' },
+            { label: 'Meyveli & Tropikal', type: 'ingredient', val: 'orange' }
           ]
         };
 
@@ -281,7 +290,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
             if (srcSelector) srcSelector.classList.remove('hidden');
             btnK.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 text-white transition flex items-center gap-2 shadow';
             btnB.className = 'px-4 py-2 rounded-xl text-xs font-bold text-mistral-slate hover:text-mistral-ink transition flex items-center gap-2';
-            pTitle.innerText = '🧺 Dolapta Ne Var? (Evdeki Malzemelerle Pişir)';
+            pTitle.innerText = 'Dolapta Ne Var? (Evdeki Malzemelerle Pişir)';
             pDesc.innerText = 'Elinizdeki malzemeleri metin kutusuna yazarak ekleyin veya hazır etiketlere tıklayın:';
             rLabel.innerText = 'Ne Yesem? (Rastgele Sürpriz)';
             sInput.placeholder = 'Yemek veya tarif adı arayın (Örn: Pasta, Kebab, Soup)...';
@@ -290,7 +299,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
             if (srcSelector) srcSelector.classList.add('hidden');
             btnB.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 text-white transition flex items-center gap-2 shadow';
             btnK.className = 'px-4 py-2 rounded-xl text-xs font-bold text-mistral-slate hover:text-mistral-ink transition flex items-center gap-2';
-            pTitle.innerText = '🍸 Barda Ne Var? (Evdeki İçeceklerle Karıştır)';
+            pTitle.innerText = 'Barda Ne Var? (Evdeki İçeceklerle Karıştır)';
             pDesc.innerText = 'Elinizdeki içecek veya garnitür malzemesini yazın veya seçin:';
             rLabel.innerText = 'Ne İçsem? (Rastgele Kokteyl)';
             sInput.placeholder = 'Kokteyl veya içecek adı arayın (Örn: Mojito, Martini, Sour)...';
@@ -417,48 +426,10 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
 
               renderRecipeList(combined, `"${displayLabel}" içeren yemekler`);
             } else {
-              // Miksoloji Barı: tüm aktif malzemeleri içeren kokteyller (AND kesisimi)
-              const ingList = activeIngredients.length > 0
-                ? activeIngredients.map(i => i.query)
-                : [ing];
-
-              if (ingList.length === 1) {
-                const res = await fetch(`https://www.thecocktaildb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(ingList[0])}`);
-                const data = await res.json();
-                const drinks = (data.drinks || []).map(d => ({ ...d, _source: 'cocktaildb' }));
-                renderRecipeList(drinks, `"${displayLabel}" içeren kokteyller`);
-              } else {
-                // Her malzeme için sonuç kümesini topla, kesişmeyi al
-                const allRes = await Promise.allSettled(
-                  ingList.map(ingk =>
-                    fetch(`https://www.thecocktaildb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(ingk)}`).then(r => r.json())
-                  )
-                );
-                const sets = [];
-                for (const r of allRes) {
-                  if (r.status === 'fulfilled' && r.value && r.value.drinks) {
-                    sets.push(new Set(r.value.drinks.map(d => d.idDrink)));
-                  } else {
-                    sets.push(null);
-                  }
-                }
-                if (sets.some(s => s === null) || sets.length < ingList.length) {
-                  renderRecipeList([], `"${labelNames() || displayLabel}" içeren kokteyller (kesişim alınamadı)`);
-                  return;
-                }
-                // AND: tüm kümelerde ortak olanlar
-                let inter = Array.from(sets[0]);
-                for (let i = 1; i < sets.length; i++) inter = inter.filter(id => sets[i].has(id));
-                // Kesişimdeki id'lerin detaylarını topla
-                const detail = {};
-                for (const r of allRes) {
-                  if (r.status === 'fulfilled' && r.value && r.value.drinks) {
-                    r.value.drinks.forEach(d => { if (inter.includes(d.idDrink)) detail[d.idDrink] = { ...d, _source: 'cocktaildb' }; });
-                  }
-                }
-                const drinks = inter.map(id => detail[id]).filter(Boolean);
-                renderRecipeList(drinks, `"${labelNames() || displayLabel}" kokteylleri (tüm malzemeler)`);
-              }
+              const res = await fetch(`https://www.thecocktaildb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(ing)}`);
+              const data = await res.json();
+              const drinks = (data.drinks || []).map(d => ({ ...d, _source: 'cocktaildb' }));
+              renderRecipeList(drinks, `"${displayLabel}" içeren kokteyller`);
             }
           } catch(e) {
             showLoading(false);
@@ -549,7 +520,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
 
         // 4. Rastgele Sürpriz Tarif (Şans Çarkı)
         async function fetchRandomRecipe() {
-          showToast('🎲 Sürpriz tarif hazırlanıyor...');
+          showToast('Sürpriz tarif hazırlanıyor...');
           try {
             if (currentMode === 'kitchen') {
               const res = await fetch('https://www.themealdb.com/api/json/v1/1/random.php');
@@ -616,9 +587,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
                   <button onclick="openRecipeModal('${id}', '${type}', '${source}')" class="text-xs text-rose-400 hover:text-rose-300 font-semibold transition">
                     Tarifi İncele &rarr;
                   </button>
-                  <button onclick="quickSaveRecipeByRenderedIdx(${idx})"" class="text-xs text-mistral-slate hover:text-amber-400 transition p-1" title="Deftere Kaydet">
-                    🔖
-                  </button>
+                  <button onclick="quickSaveRecipeByRenderedIdx(${idx})" class="text-xs text-mistral-slate hover:text-amber-600 transition p-1" title="Deftere Kaydet"><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></button>
                 </div>
               </div>
             `;
@@ -655,15 +624,15 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
               document.getElementById('modal-img').src = recipe.image_url;
               document.getElementById('modal-title').innerText = recipe.title;
 
-              badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">📚 Forkify (1M+ Global)</span>`;
-              if (recipe.publisher) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">🏢 ${recipe.publisher}</span>`;
-              if (recipe.cooking_time) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">⏱️ ${recipe.cooking_time} dk</span>`;
-              if (recipe.servings) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">👥 ${recipe.servings} Kişilik</span>`;
+              badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">Forkify (1M+ Global)</span>`;
+              if (recipe.publisher) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">${recipe.publisher}</span>`;
+              if (recipe.cooking_time) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${recipe.cooking_time} dk</span>`;
+              if (recipe.servings) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${recipe.servings} Kişilik</span>`;
 
               if (recipe.source_url) {
                 videoBox.innerHTML = `
-                  <a href="${recipe.source_url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
-                    <span>📖</span> Orijinal Tarifi Aç (${recipe.publisher}) &rarr;
+                  <a href="${recipe.source_url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
+                    <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> Orijinal Tarifi Aç (${recipe.publisher}) &rarr;
                   </a>
                 `;
               }
@@ -672,7 +641,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
                 ingDiv.innerHTML = recipe.ingredients.map(ing => `
                   <div class="p-2.5 rounded-xl bg-white border border-mistral-hairline flex items-center justify-between">
                     <span class="font-medium text-mistral-ink truncate">${ing.description || ''}</span>
-                    <span class="text-amber-400 font-semibold ml-2 shrink-0">${ing.quantity ? ing.quantity + ' ' : ''}${ing.unit || ''}</span>
+                    <span class="text-amber-700 font-semibold ml-2 shrink-0">${ing.quantity ? ing.quantity + ' ' : ''}${ing.unit || ''}</span>
                   </div>
                 `).join('');
               }
@@ -704,7 +673,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
               document.getElementById('modal-img').src = item.strMealThumb || item.strDrinkThumb;
               document.getElementById('modal-title').innerText = item.strMeal || item.strDrink;
 
-              if (type === 'meal') badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">🌟 TheMealDB</span>`;
+              if (type === 'meal') badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">TheMealDB</span>`;
               if (item.strCategory) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${item.strCategory}</span>`;
               if (item.strArea) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${item.strArea} Mutfağı</span>`;
               if (item.strAlcoholic) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">${item.strAlcoholic}</span>`;
@@ -747,7 +716,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
         }
 
         // 7. Tarif Defterim (Koleksiyon & Storage)
-        const RECIPE_STORAGE_KEY = 'lezzet_defterim_v1';
+        const RECIPE_STORAGE_KEY = 'vibe_saved_recipes';
 
         function getSavedRecipes() {
           try {
@@ -774,7 +743,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
               thumb: currentModalRecipe.thumb,
               date: new Date().toLocaleDateString('tr-TR')
             });
-            showToast('✓ Tarif defterinize kaydedildi!');
+            showToast('Tarif defterinize kaydedildi!');
           }
 
           saveRecipesToStorage(list);
@@ -791,11 +760,11 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
           const btn = document.getElementById('btn-modal-save');
 
           if (exists) {
-            icon.innerText = '✅';
+            icon.innerText = '';
             txt.innerText = 'Deftere Kaydedildi';
             btn.className = 'px-4 py-2 rounded-xl bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 text-xs font-semibold transition flex items-center gap-1.5';
           } else {
-            icon.innerText = '🔖';
+            icon.innerText = '';
             txt.innerText = 'Tarif Defterime Kaydet';
             btn.className = 'px-4 py-2 rounded-xl bg-white hover:bg-mistral-cream text-xs font-semibold text-mistral-ink transition flex items-center gap-1.5 border border-mistral-hairline';
           }
@@ -824,7 +793,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
           list.push({ id, title, thumb, type, source: resolvedSource, date: new Date().toLocaleDateString('tr-TR') });
           saveRecipesToStorage(list);
           renderSavedRecipes();
-          showToast('✅ Tarif defterinize eklendi!');
+          showToast('Tarif defterinize eklendi!');
         }
 
         function removeSavedRecipe(id) {
@@ -866,7 +835,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
                 </div>
                 <h4 class="font-bold text-xs text-mistral-ink line-clamp-1 mb-1">${item.title}</h4>
                 <div class="flex items-center gap-1.5 text-[10px] text-mistral-slate">
-                  <span>${item.type === 'meal' ? (item.source === 'forkify' ? '📚 Forkify' : '🍲 MealDB') : '🍸 İçecek'}</span>
+                  <span>${item.type === 'meal' ? (item.source === 'forkify' ? 'Forkify' : 'MealDB') : 'İçecek'}</span>
                   <span>&bull;</span>
                   <span>${item.date || ''}</span>
                 </div>
@@ -875,9 +844,7 @@ let currentMode = 'kitchen'; // 'kitchen' | 'bar'
                 <button onclick="openRecipeModal('${item.id}', '${item.type}', '${item.source || ''}')" class="text-[11px] text-rose-400 hover:underline">
                   Görüntüle
                 </button>
-                <button onclick="removeSavedRecipe('${item.id}')" class="text-[11px] text-mistral-slate hover:text-red-400 transition" title="Sil">
-                  🗑️
-                </button>
+                <button onclick="removeSavedRecipe('${item.id}')" class="text-[11px] text-mistral-slate hover:text-red-400 transition" title="Sil"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
               </div>
             </div>
           `).join('');
