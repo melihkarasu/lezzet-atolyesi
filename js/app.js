@@ -199,16 +199,16 @@ function escapeHtml(str) {
           if (!wrapper || !container) return;
           if (!activeIngredients.length) {
             wrapper.classList.add('hidden');
-            container.innerHTML = '';
+            container.replaceChildren();
             return;
           }
           wrapper.classList.remove('hidden');
-          container.innerHTML = activeIngredients.map((item, idx) => `
+          window.vibeSetHTML(container, activeIngredients.map((item, idx) => `
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-medium">
               <span>${item.raw}</span>
-              <button data-vibe-onclick="removeActiveIngredient|t:idx" class="hover:text-mistral-ink text-rose-400 font-bold ml-0.5 text-xs" title="Kaldır"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+              <button data-vibe-onclick="removeActiveIngredient|n:${idx}" class="hover:text-mistral-ink text-rose-400 font-bold ml-0.5 text-xs" title="Kaldır"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </span>
-          `).join('');
+          `).join(''));
         }
 
         // Malzeme Önerileri
@@ -330,21 +330,21 @@ function escapeHtml(str) {
         function renderPantryTags() {
           const container = document.getElementById('pantry-tags-container');
           const items = PANTRY_ITEMS[currentMode];
-          container.innerHTML = items.map(item => `
-            <button data-vibe-onclick="addCustomIngredient|t:${item.name} class="px-3 py-1.5 rounded-xl bg-white border border-mistral-hairline hover:border-rose-400 text-xs text-mistral-slate hover:text-mistral-ink transition flex items-center gap-1.5">
-              <span>+</span> ${item.name}
+          window.vibeSetHTML(container, items.map(item => `
+            <button data-vibe-onclick="addCustomIngredient|${window.vibeEncodeToken(item.name)}" class="px-3 py-1.5 rounded-xl bg-white border border-mistral-hairline hover:border-rose-400 text-xs text-mistral-slate hover:text-mistral-ink transition flex items-center gap-1.5">
+              <span>+</span> ${escapeHtml(item.name)}
             </button>
-          `).join('');
+          `).join(''));
         }
 
         function renderFilterButtons() {
           const container = document.getElementById('filter-buttons-container');
           const filters = FILTERS[currentMode];
-          container.innerHTML = filters.map(f => `
-            <button data-vibe-onclick="handleFilterClick|t:${f.type}|t:${f.val} class="px-3 py-1.5 rounded-xl bg-white hover:bg-mistral-cream-light border border-mistral-hairline text-xs font-semibold text-mistral-slate hover:text-mistral-ink font-bold transition">
-              ${f.label}
+          window.vibeSetHTML(container, filters.map(f => `
+            <button data-vibe-onclick="handleFilterClick|${window.vibeEncodeToken(f.type)}|${window.vibeEncodeToken(f.val)}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-mistral-cream-light border border-mistral-hairline text-xs font-semibold text-mistral-slate hover:text-mistral-ink font-bold transition">
+              ${escapeHtml(f.label)}
             </button>
-          `).join('');
+          `).join(''));
         }
 
         function handleFilterClick(type, val) {
@@ -362,7 +362,7 @@ function escapeHtml(str) {
         function showLoading(show) {
           document.getElementById('loading-spinner').className = show ? 'py-16 text-center text-mistral-slate text-sm flex flex-col items-center gap-3' : 'hidden';
           if (show) {
-            document.getElementById('recipes-grid').innerHTML = '';
+            document.getElementById('recipes-grid').replaceChildren();
             document.getElementById('empty-state').classList.add('hidden');
           }
         }
@@ -558,7 +558,7 @@ function escapeHtml(str) {
           const emptyEl = document.getElementById('empty-state');
 
           if (!items || items.length === 0) {
-            grid.innerHTML = '';
+            grid.replaceChildren();
             countEl.innerText = '0 tarif bulundu';
             emptyEl.classList.remove('hidden');
             return;
@@ -568,7 +568,7 @@ function escapeHtml(str) {
           countEl.innerText = `${items.length} tarif listelendi (${contextTitle})`;
 
           window.__renderedRecipes = items;
-          grid.innerHTML = items.map((item, idx) => {
+          window.vibeSetHTML(grid, items.map((item, idx) => {
             const id = item.idMeal || item.idDrink;
             const name = item.strMeal || item.strDrink;
             const thumb = item.strMealThumb || item.strDrinkThumb;
@@ -583,7 +583,7 @@ function escapeHtml(str) {
 
             return `
               <div class="recipe-card p-4 rounded-2xl bg-white border border-mistral-hairline hover:border-rose-500/50 transition-all duration-300 shadow-lg flex flex-col justify-between group">
-                <div class="cursor-pointer" data-vibe-onclick="openRecipeModal|t:${id}|t:${type}|t:${source}>
+                <div class="cursor-pointer" data-vibe-onclick="openRecipeModal|${window.vibeEncodeToken(id)}|${window.vibeEncodeToken(type)}|${window.vibeEncodeToken(source)}">
                   <div class="w-full h-48 rounded-xl overflow-hidden mb-3 bg-white relative">
                     <img src="${thumb}" alt="${name}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500" data-vibe-fallback-src="aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE0OTU1MjE4MjE3NTctYTFlZmI2NzI5MzUyP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9NjAwJnE9ODA=">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition"></div>
@@ -594,14 +594,14 @@ function escapeHtml(str) {
                   <h3 class="font-bold text-sm text-mistral-ink group-hover:text-rose-400 transition line-clamp-1 mb-1">${name}</h3>
                 </div>
                 <div class="pt-3 border-t border-mistral-hairline flex items-center justify-between">
-                  <button data-vibe-onclick="openRecipeModal|t:${id}|t:${type}|t:${source} class="text-xs text-rose-400 hover:text-rose-300 font-semibold transition">
+                  <button data-vibe-onclick="openRecipeModal|${window.vibeEncodeToken(id)}|${window.vibeEncodeToken(type)}|${window.vibeEncodeToken(source)}" class="text-xs text-rose-400 hover:text-rose-300 font-semibold transition">
                     Tarifi İncele &rarr;
                   </button>
-                  <button data-vibe-onclick="quickSaveRecipeByRenderedIdx|t:idx" class="text-xs text-mistral-slate hover:text-amber-600 transition p-1" title="Deftere Kaydet"><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></button>
+                  <button data-vibe-onclick="quickSaveRecipeByRenderedIdx|n:${idx}" class="text-xs text-mistral-slate hover:text-amber-600 transition p-1" title="Deftere Kaydet"><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></button>
                 </div>
               </div>
             `;
-          }).join('');
+          }).join(''));
         }
 
         // 6. Detay Modalı (Full Recipe Detail)
@@ -613,9 +613,9 @@ function escapeHtml(str) {
             const videoBox = document.getElementById('modal-video-box');
             const ingDiv = document.getElementById('modal-ingredients');
             const instEl = document.getElementById('modal-instructions');
-            badges.innerHTML = '';
-            videoBox.innerHTML = '';
-            ingDiv.innerHTML = '';
+            badges.replaceChildren();
+            videoBox.replaceChildren();
+            ingDiv.replaceChildren();
 
             if (resolvedSource === 'forkify') {
               const res = await fetch(`https://forkify-api.herokuapp.com/api/v2/recipes/${id}`);
@@ -634,26 +634,26 @@ function escapeHtml(str) {
               document.getElementById('modal-img').src = recipe.image_url;
               document.getElementById('modal-title').innerText = recipe.title;
 
-              badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">Forkify (1M+ Global)</span>`;
-              if (recipe.publisher) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">${recipe.publisher}</span>`;
-              if (recipe.cooking_time) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${recipe.cooking_time} dk</span>`;
-              if (recipe.servings) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${recipe.servings} Kişilik</span>`;
+              window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">Forkify (1M+ Global)</span>`);
+              if (recipe.publisher) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">${escapeHtml(recipe.publisher)}</span>`);
+              if (recipe.cooking_time) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${recipe.cooking_time} dk</span>`);
+              if (recipe.servings) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${recipe.servings} Kişilik</span>`);
 
               if (recipe.source_url) {
-                videoBox.innerHTML = `
+                window.vibeSetHTML(videoBox, `
                   <a href="${recipe.source_url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
                     <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> Orijinal Tarifi Aç (${recipe.publisher}) &rarr;
                   </a>
-                `;
+                `);
               }
 
               if (recipe.ingredients && recipe.ingredients.length) {
-                ingDiv.innerHTML = recipe.ingredients.map(ing => `
+                window.vibeSetHTML(ingDiv, recipe.ingredients.map(ing => `
                   <div class="p-2.5 rounded-xl bg-white border border-mistral-hairline flex items-center justify-between">
-                    <span class="font-medium text-mistral-ink truncate">${ing.description || ''}</span>
+                    <span class="font-medium text-mistral-ink truncate">${escapeHtml(ing.description || '')}</span>
                     <span class="text-amber-700 font-semibold ml-2 shrink-0">${ing.quantity ? ing.quantity + ' ' : ''}${ing.unit || ''}</span>
                   </div>
-                `).join('');
+                `).join(''));
               }
 
               instEl.innerText = `Bu tarif ${recipe.publisher ? '\"' + recipe.publisher + '\"' : 'global şefler'} tarafından hazırlanmıştır.\\n\\nMalzemeleri hazırladıktan sonra orijinal yapılış adımlarını, şef ipuçlarını ve pişirme aşamalarını görmek için yukarıdaki \"Orijinal Tarifi Aç\" butonuna tıklayabilirsiniz.`;
@@ -683,30 +683,30 @@ function escapeHtml(str) {
               document.getElementById('modal-img').src = item.strMealThumb || item.strDrinkThumb;
               document.getElementById('modal-title').innerText = item.strMeal || item.strDrink;
 
-              if (type === 'meal') badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">TheMealDB</span>`;
-              if (item.strCategory) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${item.strCategory}</span>`;
-              if (item.strArea) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${item.strArea} Mutfağı</span>`;
-              if (item.strAlcoholic) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">${item.strAlcoholic}</span>`;
-              if (item.strGlass) badges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">${item.strGlass}</span>`;
+              if (type === 'meal') window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">TheMealDB</span>`);
+              if (item.strCategory) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${item.strCategory}</span>`);
+              if (item.strArea) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${item.strArea} Mutfağı</span>`);
+              if (item.strAlcoholic) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">${item.strAlcoholic}</span>`);
+              if (item.strGlass) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">${item.strGlass}</span>`);
 
               if (item.strYoutube) {
-                videoBox.innerHTML = `
+                window.vibeSetHTML(videoBox, `
                   <a href="${item.strYoutube}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
                     <span>▶</span> YouTube Video
                   </a>
-                `;
+                `);
               }
 
               for (let i = 1; i <= 20; i++) {
                 const ing = item['strIngredient' + i];
                 const measure = item['strMeasure' + i];
                 if (ing && ing.trim()) {
-                  ingDiv.innerHTML += `
+                  window.vibeAppendHTML(ingDiv, `
                     <div class="p-2.5 rounded-xl bg-white border border-mistral-hairline flex items-center justify-between">
                       <span class="font-medium text-mistral-ink truncate">${ing.trim()}</span>
                       <span class="text-rose-400 font-semibold ml-2 shrink-0">${measure ? measure.trim() : ''}</span>
                     </div>
-                  `;
+                  `);
                 }
               }
 
@@ -814,8 +814,8 @@ function escapeHtml(str) {
           showToast('Tarif silindi.');
         }
 
-        function clearAllSavedRecipes() {
-          if (!confirm('Tarif defterinizdeki tüm kayıtları silmek istediğinize emin misiniz?')) return;
+        async function clearAllSavedRecipes() {
+          if (!(await window.VibeRuntime.confirm('Tarif defterinizdeki tüm kayıtları silmek istediğinize emin misiniz?', { title: 'Defteri Temizle', confirmLabel: 'Tümünü Sil' }))) return;
           localStorage.removeItem(RECIPE_STORAGE_KEY);
           renderSavedRecipes();
           showToast('Tarif defteri temizlendi.');
@@ -831,13 +831,13 @@ function escapeHtml(str) {
           const empty = document.getElementById('saved-recipes-empty');
 
           if (!list || list.length === 0) {
-            grid.innerHTML = '';
+            grid.replaceChildren();
             empty.classList.remove('hidden');
             return;
           }
 
           empty.classList.add('hidden');
-          grid.innerHTML = list.map(item => `
+          window.vibeSetHTML(grid, list.map(item => `
             <div class="p-3.5 rounded-2xl bg-white border border-mistral-hairline hover:border-rose-500/50 transition flex flex-col justify-between shadow">
               <div class="cursor-pointer" data-vibe-onclick="openRecipeModal|t:${item.id}|t:${item.type}|t:${item.source || ''}">
                 <div class="w-full h-32 rounded-xl overflow-hidden mb-2.5 bg-white">
@@ -854,10 +854,10 @@ function escapeHtml(str) {
                 <button data-vibe-onclick="openRecipeModal|t:${item.id}|t:${item.type}|t:${item.source || ''}" class="text-[11px] text-rose-400 hover:underline">
                   Görüntüle
                 </button>
-                <button data-vibe-onclick="removeSavedRecipe|t:${item.id} class="text-[11px] text-mistral-slate hover:text-red-400 transition" title="Sil"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                <button data-vibe-onclick="removeSavedRecipe|${window.vibeEncodeToken(item.id)}" class="text-[11px] text-mistral-slate hover:text-red-400 transition" title="Sil"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
               </div>
             </div>
-          `).join('');
+          `).join(''));
         }
 
         // 8. Yardımcı Bildirim (Toast)

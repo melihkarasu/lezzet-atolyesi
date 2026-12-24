@@ -116,7 +116,7 @@
             <input type="text" id="input-search" placeholder="Yemek veya tarif adı arayın (Örn: Pasta, Kebab, Soup)..." data-vibe-onkeydown="enter|executeSearch" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-mistral-hairline text-sm text-mistral-ink placeholder-slate-500 focus:border-rose-400 focus:outline-none">
             <span class="absolute left-3.5 top-3 text-mistral-stone text-sm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
           </div>
-          <button data-vibe-onclick="executeSearch" class="px-5 py-2.5 rounded-xl text-mistral-ink font-boldbg-mistral-cream-light hover:bg-mistral-cream-deeper text-mistral-ink font-bold font-semibold text-xs transition">
+          <button data-vibe-onclick="executeSearch" class="px-5 py-2.5 rounded-xl text-mistral-ink font-bold bg-mistral-cream-light hover:bg-mistral-cream-deeper text-mistral-ink font-bold font-semibold text-xs transition">
             Tarif Adı Ara
           </button>
         </div>
@@ -181,9 +181,9 @@
           <!-- Modal Başlık Resmi -->
           <div class="relative h-64 sm:h-72 w-full overflow-hidden shrink-0">
             <img id="modal-img" src="" class="w-full h-full object-cover" alt="Tarif">
-            <div class="absolute bottom-0 left-0 right-0 px-6 pb-5 pt-16" style="background:linear-gradient(to top, rgba(0,0,0,0.6), transparent 70%)">
+            <div class="vibe-hero-scrim absolute bottom-0 left-0 right-0 px-6 pb-5 pt-16">
               <div class="flex flex-wrap gap-2 mb-2" id="modal-badges"></div>
-              <h2 id="modal-title" class="text-2xl sm:text-3xl font-extrabold text-white" style="text-shadow:0 1px 6px rgba(0,0,0,0.45)"></h2>
+              <h2 id="modal-title" class="vibe-hero-shadow text-2xl sm:text-3xl font-extrabold text-white"></h2>
             </div>
           </div>
 
@@ -230,7 +230,7 @@
   <footer class="bg-mistral-cream border-t border-mistral-beige-deep py-5 px-4 sm:px-6 text-mistral-slate text-xs">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>MK Studio · Zero-Backend Standalone Edition (Veriler yalnızca tarayıcınızda saklanır)</span>
-      <a href="https://github.com/melihkarasu/VibeCodedApps" target="_blank" rel="noopener noreferrer" class="hover:text-mistral-orange transition font-medium">VibeCodedApps Monorepo &rarr;</a>
+      <a href="https://github.com/melihkarasu" target="_blank" rel="noopener noreferrer" class="hover:text-mistral-orange transition font-medium">GitHub Profilim &rarr;</a>
     </div>
   </footer>
   <script src="js/app.js" defer></script>
