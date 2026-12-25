@@ -205,7 +205,7 @@ function escapeHtml(str) {
           wrapper.classList.remove('hidden');
           window.vibeSetHTML(container, activeIngredients.map((item, idx) => `
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-medium">
-              <span>${item.raw}</span>
+              <span>${escapeHtml(item.raw)}</span>
               <button data-vibe-onclick="removeActiveIngredient|n:${idx}" class="hover:text-mistral-ink text-rose-400 font-bold ml-0.5 text-xs" title="Kaldır"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </span>
           `).join(''));
@@ -576,7 +576,7 @@ function escapeHtml(str) {
             const source = item._source || (item.idMeal ? 'themealdb' : 'cocktaildb');
 
             const sourceBadge = source === 'forkify'
-              ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">Forkify (${item._publisher || '1M+'})</span>`
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">Forkify (${escapeHtml(item._publisher || '1M+')})</span>`
               : source === 'themealdb'
                 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-semibold">TheMealDB</span>`
                 : `<span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-semibold">TheCocktailDB</span>`;
@@ -585,13 +585,13 @@ function escapeHtml(str) {
               <div class="recipe-card p-4 rounded-2xl bg-white border border-mistral-hairline hover:border-rose-500/50 transition-all duration-300 shadow-lg flex flex-col justify-between group">
                 <div class="cursor-pointer" data-vibe-onclick="openRecipeModal|${window.vibeEncodeToken(id)}|${window.vibeEncodeToken(type)}|${window.vibeEncodeToken(source)}">
                   <div class="w-full h-48 rounded-xl overflow-hidden mb-3 bg-white relative">
-                    <img src="${thumb}" alt="${name}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500" data-vibe-fallback-src="aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE0OTU1MjE4MjE3NTctYTFlZmI2NzI5MzUyP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9NjAwJnE9ODA=">
+                    <img src="${/^https?:\/\//i.test(String(thumb || '')) ? escapeHtml(thumb) : ''}" alt="${escapeHtml(name)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500" data-vibe-fallback-src="aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE0OTU1MjE4MjE3NTctYTFlZmI2NzI5MzUyP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9NjAwJnE9ODA=">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition"></div>
                     <div class="absolute top-2 left-2">
                       ${sourceBadge}
                     </div>
                   </div>
-                  <h3 class="font-bold text-sm text-mistral-ink group-hover:text-rose-400 transition line-clamp-1 mb-1">${name}</h3>
+                  <h3 class="font-bold text-sm text-mistral-ink group-hover:text-rose-400 transition line-clamp-1 mb-1">${escapeHtml(name)}</h3>
                 </div>
                 <div class="pt-3 border-t border-mistral-hairline flex items-center justify-between">
                   <button data-vibe-onclick="openRecipeModal|${window.vibeEncodeToken(id)}|${window.vibeEncodeToken(type)}|${window.vibeEncodeToken(source)}" class="text-xs text-rose-400 hover:text-rose-300 font-semibold transition">
@@ -636,13 +636,13 @@ function escapeHtml(str) {
 
               window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">Forkify (1M+ Global)</span>`);
               if (recipe.publisher) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">${escapeHtml(recipe.publisher)}</span>`);
-              if (recipe.cooking_time) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${recipe.cooking_time} dk</span>`);
-              if (recipe.servings) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${recipe.servings} Kişilik</span>`);
+              if (recipe.cooking_time) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${escapeHtml(recipe.cooking_time)} dk</span>`);
+              if (recipe.servings) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${escapeHtml(recipe.servings)} Kişilik</span>`);
 
-              if (recipe.source_url) {
+              if (recipe.source_url && /^https?:\/\//i.test(String(recipe.source_url))) {
                 window.vibeSetHTML(videoBox, `
-                  <a href="${recipe.source_url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
-                    <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> Orijinal Tarifi Aç (${recipe.publisher}) &rarr;
+                  <a href="${escapeHtml(recipe.source_url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
+                    <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> Orijinal Tarifi Aç (${escapeHtml(recipe.publisher || '')}) &rarr;
                   </a>
                 `);
               }
@@ -651,7 +651,7 @@ function escapeHtml(str) {
                 window.vibeSetHTML(ingDiv, recipe.ingredients.map(ing => `
                   <div class="p-2.5 rounded-xl bg-white border border-mistral-hairline flex items-center justify-between">
                     <span class="font-medium text-mistral-ink truncate">${escapeHtml(ing.description || '')}</span>
-                    <span class="text-amber-700 font-semibold ml-2 shrink-0">${ing.quantity ? ing.quantity + ' ' : ''}${ing.unit || ''}</span>
+                    <span class="text-amber-700 font-semibold ml-2 shrink-0">${escapeHtml((ing.quantity ? ing.quantity + ' ' : '') + (ing.unit || ''))}</span>
                   </div>
                 `).join(''));
               }
@@ -684,14 +684,14 @@ function escapeHtml(str) {
               document.getElementById('modal-title').innerText = item.strMeal || item.strDrink;
 
               if (type === 'meal') window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">TheMealDB</span>`);
-              if (item.strCategory) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${item.strCategory}</span>`);
-              if (item.strArea) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${item.strArea} Mutfağı</span>`);
-              if (item.strAlcoholic) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">${item.strAlcoholic}</span>`);
-              if (item.strGlass) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">${item.strGlass}</span>`);
+              if (item.strCategory) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">${escapeHtml(item.strCategory)}</span>`);
+              if (item.strArea) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/80 text-white text-[10px] font-bold">${escapeHtml(item.strArea)} Mutfağı</span>`);
+              if (item.strAlcoholic) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/80 text-white text-[10px] font-bold">${escapeHtml(item.strAlcoholic)}</span>`);
+              if (item.strGlass) window.vibeAppendHTML(badges, `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/80 text-white text-[10px] font-bold">${escapeHtml(item.strGlass)}</span>`);
 
-              if (item.strYoutube) {
+              if (item.strYoutube && /^https?:\/\//i.test(String(item.strYoutube))) {
                 window.vibeSetHTML(videoBox, `
-                  <a href="${item.strYoutube}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
+                  <a href="${escapeHtml(item.strYoutube)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
                     <span>▶</span> YouTube Video
                   </a>
                 `);
@@ -703,8 +703,8 @@ function escapeHtml(str) {
                 if (ing && ing.trim()) {
                   window.vibeAppendHTML(ingDiv, `
                     <div class="p-2.5 rounded-xl bg-white border border-mistral-hairline flex items-center justify-between">
-                      <span class="font-medium text-mistral-ink truncate">${ing.trim()}</span>
-                      <span class="text-rose-400 font-semibold ml-2 shrink-0">${measure ? measure.trim() : ''}</span>
+                      <span class="font-medium text-mistral-ink truncate">${escapeHtml(ing.trim())}</span>
+                      <span class="text-rose-400 font-semibold ml-2 shrink-0">${escapeHtml(measure ? measure.trim() : '')}</span>
                     </div>
                   `);
                 }
@@ -839,19 +839,19 @@ function escapeHtml(str) {
           empty.classList.add('hidden');
           window.vibeSetHTML(grid, list.map(item => `
             <div class="p-3.5 rounded-2xl bg-white border border-mistral-hairline hover:border-rose-500/50 transition flex flex-col justify-between shadow">
-              <div class="cursor-pointer" data-vibe-onclick="openRecipeModal|t:${item.id}|t:${item.type}|t:${item.source || ''}">
+              <div class="cursor-pointer" data-vibe-onclick="openRecipeModal|${window.vibeEncodeToken(item.id)}|${window.vibeEncodeToken(item.type)}|${window.vibeEncodeToken(item.source || '')}">
                 <div class="w-full h-32 rounded-xl overflow-hidden mb-2.5 bg-white">
-                  <img src="${item.thumb}" alt="${item.title}" class="w-full h-full object-cover" data-vibe-fallback-src="aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE0OTU1MjE4MjE3NTctYTFlZmI2NzI5MzUyP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9NjAwJnE9ODA=">
+                  <img src="${/^https?:\/\//i.test(String(item.thumb || '')) ? escapeHtml(item.thumb) : ''}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" data-vibe-fallback-src="aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE0OTU1MjE4MjE3NTctYTFlZmI2NzI5MzUyP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9NjAwJnE9ODA=">
                 </div>
-                <h4 class="font-bold text-xs text-mistral-ink line-clamp-1 mb-1">${item.title}</h4>
+                <h4 class="font-bold text-xs text-mistral-ink line-clamp-1 mb-1">${escapeHtml(item.title)}</h4>
                 <div class="flex items-center gap-1.5 text-[10px] text-mistral-slate">
                   <span>${item.type === 'meal' ? (item.source === 'forkify' ? 'Forkify' : 'MealDB') : 'İçecek'}</span>
                   <span>&bull;</span>
-                  <span>${item.date || ''}</span>
+                  <span>${escapeHtml(item.date || '')}</span>
                 </div>
               </div>
               <div class="pt-2 mt-2 border-t border-mistral-hairline flex items-center justify-between">
-                <button data-vibe-onclick="openRecipeModal|t:${item.id}|t:${item.type}|t:${item.source || ''}" class="text-[11px] text-rose-400 hover:underline">
+                <button data-vibe-onclick="openRecipeModal|${window.vibeEncodeToken(item.id)}|${window.vibeEncodeToken(item.type)}|${window.vibeEncodeToken(item.source || '')}" class="text-[11px] text-rose-400 hover:underline">
                   Görüntüle
                 </button>
                 <button data-vibe-onclick="removeSavedRecipe|${window.vibeEncodeToken(item.id)}" class="text-[11px] text-mistral-slate hover:text-red-400 transition" title="Sil"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
